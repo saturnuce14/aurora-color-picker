@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auroraside Color Picker</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at top, #123b55 0%, transparent 55%),
+    #080e18;
+  color: #eaf7ff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 22px;
+}
+
+.container {
+  width: 100%;
+  max-width: 410px;
+  padding: 25px;
+  background: rgba(15, 29, 44, .94);
+  border: 1px solid rgba(83, 190, 255, .25);
+  border-radius: 20px;
+  box-shadow: 0 15px 50px #0008;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.symbol {
+  color: #65d5ff;
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+h2 {
+  font-size: 21px;
+  letter-spacing: 1px;
+}
+
+.subtitle {
+  color: #91aabd;
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+#picker {
+  width: 100%;
+  height: 220px;
+  border-radius: 10px;
+  cursor: crosshair;
+  display: block;
+  touch-action: none;
+}
+
+.hue-wrap {
+  margin-top: 18px;
+}
+
+input[type="range"] {
+  width: 100%;
+  height: 13px;
+  appearance: none;
+  border-radius: 20px;
+  background: linear-gradient(
+    to right,
+    red, yellow, lime, cyan, blue, magenta, red
+  );
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: white;
+  border: 3px solid #172b3c;
+}
+
+.label {
+  display: block;
+  color: #9cb5c7;
+  font-size: 11px;
+  margin-bottom: 9px;
+}
+
+.hex-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+  align-items: center;
+}
+
+.preview {
+  width: 43px;
+  height: 43px;
+  border-radius: 10px;
+  border: 1px solid #ffffff44;
+  background: #168BFF;
+}
+
+#hex {
+  flex: 1;
+  min-width: 0;
+  background: #091522;
+  color: white;
+  border: 1px solid #29465d;
+  border-radius: 9px;
+  padding: 13px;
+  font-size: 14px;
+  outline: none;
+}
+
+#hex:focus {
+  border-color: #54caff;
+}
+
+.apply {
+  width: 100%;
+  margin-top: 22px;
+  padding: 14px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #168bff, #42d6e8);
+  color: #061522;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.apply:active {
+  transform: scale(.98);
+}
+
+.footer {
+  text-align: center;
+  margin-top: 17px;
+  color: #668399;
+  font-size: 10px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="symbol">𖤐 AURORASIDE 𖤐</div>
+    <h2>COLOR PICKER</h2>
+    <p class="subtitle">Choose your own atmosphere.</p>
+  </div>
+
+  <canvas id="picker" width="700" height="400"></canvas>
+
+  <div class="hue-wrap">
+    <span class="label">HUE</span>
+    <input type="range" id="hue" min="0" max="360" value="205">
+  </div>
+
+  <div class="hex-row">
+    <div class="preview" id="preview"></div>
+    <input id="hex" type="text" value="#168BFF" maxlength="7">
+  </div>
+
+  <button class="apply" id="apply">Apply Color</button>
+
+  <p class="footer">✧ Made for Auroraside ✧</p>
+</div>
+
+<script>
+const canvas = document.getElementById("picker");
+const ctx = canvas.getContext("2d");
+const hue = document.getElementById("hue");
+const hex = document.getElementById("hex");
+const preview = document.getElementById("preview");
+const apply = document.getElementById("apply");
+
+let selected = "#168BFF";
+let saturation = 0.9;
+let brightness = 1;
+
+function drawPicker() {
+  const w = canvas.width;
+  const h = canvas.height;
+
+  ctx.fillStyle = `hsl(${hue.value}, 100%, 50%)`;
+  ctx.fillRect(0, 0, w, h);
+
+  const white = ctx.createLinearGradient(0, 0, w, 0);
+  white.addColorStop(0, "#fff");
+  white.addColorStop(1, "transparent");
+  ctx.fillStyle = white;
+  ctx.fillRect(0, 0, w, h);
+
+  const black = ctx.createLinearGradient(0, 0, 0, h);
+  black.addColorStop(0, "transparent");
+  black.addColorStop(1, "#000");
+  ctx.fillStyle = black;
+  ctx.fillRect(0, 0, w, h);
+}
+
+function updateColor() {
+  const s = Math.round(saturation * 100);
+  const v = Math.round(brightness * 100);
+  const color = hsvToHex(Number(hue.value), s, v);
+
+  selected = color;
+  hex.value = color;
+  preview.style.background = color;
+}
+
+function hsvToHex(h, s, v) {
+  s /= 100;
+  v /= 100;
+
+  const c = v * s;
+  const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+  const m = v - c;
+  let rgb;
+
+  if (h < 60) rgb = [c,x,0];
+  else if (h < 120) rgb = [x,c,0];
+  else if (h < 180) rgb = [0,c,x];
+  else if (h < 240) rgb = [0,x,c];
+  else if (h < 300) rgb = [x,0,c];
+  else rgb = [c,0,x];
+
+  return "#" + rgb.map(n =>
+    Math.round((n + m) * 255).toString(16).padStart(2,"0")
+  ).join("").toUpperCase();
+}
+
+function pick(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+
+  saturation = x;
+  brightness = 1 - y;
+
+  updateColor();
+}
+
+canvas.addEventListener("pointerdown", e => {
+  canvas.setPointerCapture(e.pointerId);
+  pick(e);
+});
+
+canvas.addEventListener("pointermove", e => {
+  if (e.buttons) pick(e);
+});
+
+hue.addEventListener("input", () => {
+  drawPicker();
+  updateColor();
+});
+
+hex.addEventListener("input", () => {
+  if (/^#[0-9A-Fa-f]{6}$/.test(hex.value)) {
+    selected = hex.value.toUpperCase();
+    preview.style.background = selected;
+  }
+});
+
+apply.addEventListener("click", () => {
+  if (!/^#[0-9A-Fa-f]{6}$/.test(hex.value)) {
+    alert("Masukkan HEX yang valid!");
+    return;
+  }
+
+  alert("Warna terpilih: " + hex.value.toUpperCase());
+});
+
+drawPicker();
+updateColor();
+</script>
+</body>
+</html>
