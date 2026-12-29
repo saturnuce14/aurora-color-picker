@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -55,6 +56,36 @@ h2 {
   color: #91aabd;
   font-size: 12px;
   margin-top: 7px;
+}
+
+.account {
+  background: #091522;
+  border: 1px solid #29465d;
+  border-radius: 10px;
+  padding: 13px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.account p {
+  color: #91aabd;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.account strong {
+  color: #65d5ff;
+}
+
+.login {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #45647c;
+  border-radius: 9px;
+  background: #182c40;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
 }
 
 #picker {
@@ -143,8 +174,17 @@ input[type="range"]::-webkit-slider-thumb {
   cursor: pointer;
 }
 
-.apply:active {
-  transform: scale(.98);
+.apply:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.status {
+  color: #91aabd;
+  text-align: center;
+  font-size: 11px;
+  margin-top: 12px;
+  min-height: 15px;
 }
 
 .footer {
@@ -165,6 +205,11 @@ input[type="range"]::-webkit-slider-thumb {
     <p class="subtitle">Choose your own atmosphere.</p>
   </div>
 
+  <div class="account">
+    <p id="accountText">Login Discord untuk menggunakan Color Picker.</p>
+    <button class="login" id="login">Login with Discord</button>
+  </div>
+
   <canvas id="picker" width="700" height="400"></canvas>
 
   <div class="hue-wrap">
@@ -177,22 +222,34 @@ input[type="range"]::-webkit-slider-thumb {
     <input id="hex" type="text" value="#168BFF" maxlength="7">
   </div>
 
-  <button class="apply" id="apply">Apply Color</button>
+  <button class="apply" id="apply" disabled>Apply Color</button>
+
+  <p class="status" id="status">Login Discord terlebih dahulu.</p>
 
   <p class="footer">𖤐 Made for Auroraside 𖤐</p>
 </div>
 
 <script>
+const API = 'https://aurora-color-api.piropiansyah.workers.dev';
+
 const canvas = document.getElementById("picker");
 const ctx = canvas.getContext("2d");
 const hue = document.getElementById("hue");
 const hex = document.getElementById("hex");
 const preview = document.getElementById("preview");
 const apply = document.getElementById("apply");
+const login = document.getElementById("login");
+const statusText = document.getElementById("status");
+const accountText = document.getElementById("accountText");
 
 let selected = "#168BFF";
 let saturation = 0.9;
 let brightness = 1;
+let sessionToken = sessionStorage.getItem("aurora_session");
+
+function setStatus(message) {
+  statusText.textContent = message;
+}
 
 function drawPicker() {
   const w = canvas.width;
@@ -213,30 +270,17 @@ function drawPicker() {
   ctx.fillStyle = black;
   ctx.fillRect(0, 0, w, h);
 
-  // Penanda simbol 𖤐
   const markerX = Math.max(18, Math.min(w - 18, saturation * w));
   const markerY = Math.max(18, Math.min(h - 18, (1 - brightness) * h));
 
   ctx.font = "bold 32px Arial";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-
   ctx.lineWidth = 4;
   ctx.strokeStyle = "#102033";
   ctx.strokeText("𖤐", markerX, markerY);
-
   ctx.fillStyle = "#ffffff";
   ctx.fillText("𖤐", markerX, markerY);
-}
-
-function updateColor() {
-  const s = Math.round(saturation * 100);
-  const v = Math.round(brightness * 100);
-  const color = hsvToHex(Number(hue.value), s, v);
-
-  selected = color;
-  hex.value = color;
-  preview.style.background = color;
 }
 
 function hsvToHex(h, s, v) {
@@ -260,19 +304,27 @@ function hsvToHex(h, s, v) {
   ).join("").toUpperCase();
 }
 
+function updateColor() {
+  selected = hsvToHex(
+    Number(hue.value),
+    Math.round(saturation * 100),
+    Math.round(brightness * 100)
+  );
+
+  hex.value = selected;
+  preview.style.background = selected;
+}
+
 function pick(e) {
   const rect = canvas.getBoundingClientRect();
 
-  const x = Math.max(0, Math.min(1,
+  saturation = Math.max(0, Math.min(1,
     (e.clientX - rect.left) / rect.width
   ));
 
-  const y = Math.max(0, Math.min(1,
+  brightness = 1 - Math.max(0, Math.min(1,
     (e.clientY - rect.top) / rect.height
   ));
-
-  saturation = x;
-  brightness = 1 - y;
 
   drawPicker();
   updateColor();
@@ -299,17 +351,148 @@ hex.addEventListener("input", () => {
   }
 });
 
-apply.addEventListener("click", () => {
-  if (!/^#[0-9A-Fa-f]{6}$/.test(hex.value)) {
-    alert("Masukkan HEX yang valid!");
+login.addEventListener("click", () => {
+  window.location.href = API + "/login";
+});
+
+async function apiRequest(path, options = {}) {
+  const response = await fetch(API + path, {
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      ...(sessionToken
+        ? { Authorization: `Bearer ${sessionToken}` }
+        : {})
+    }
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || data.success === false) {
+    throw new Error(data.error || "Permintaan gagal.");
+  }
+
+  return data;
+}
+
+async function loadAccount() {
+  try {
+    const data = await apiRequest("/me");
+
+    accountText.innerHTML = "";
+    accountText.textContent = "Login sebagai ";
+
+    const username = document.createElement("strong");
+    username.textContent = data.user.username;
+
+    accountText.appendChild(username);
+    login.textContent = "Discord Connected";
+    login.disabled = true;
+    apply.disabled = false;
+
+    setStatus("Booster aktif. Silakan pilih warna role kamu.");
+  } catch (error) {
+    sessionStorage.removeItem("aurora_session");
+    sessionToken = null;
+    accountText.textContent = "Login Discord untuk menggunakan Color Picker.";
+    login.textContent = "Login with Discord";
+    login.disabled = false;
+    apply.disabled = true;
+    setStatus(error.message);
+  }
+}
+
+async function exchangeTicket() {
+  const params = new URLSearchParams(
+    window.location.hash.slice(1)
+  );
+
+  const ticket = params.get("ticket");
+
+  if (!ticket) return false;
+
+  history.replaceState(
+    null,
+    "",
+    window.location.pathname + window.location.search
+  );
+
+  login.disabled = true;
+  setStatus("Menghubungkan akun Discord...");
+
+  try {
+    const response = await fetch(API + "/session/exchange", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ ticket })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "Login gagal.");
+    }
+
+    sessionStorage.setItem("aurora_session", data.token);
+    sessionToken = data.token;
+
+    await loadAccount();
+    return true;
+  } catch (error) {
+    setStatus(error.message);
+    login.disabled = false;
+    return true;
+  }
+}
+
+apply.addEventListener("click", async () => {
+  if (!sessionToken) {
+    setStatus("Login Discord terlebih dahulu.");
     return;
   }
 
-  alert("Warna terpilih: " + hex.value.toUpperCase());
+  if (!/^#[0-9A-Fa-f]{6}$/.test(hex.value)) {
+    setStatus("Masukkan HEX yang valid!");
+    return;
+  }
+
+  apply.disabled = true;
+  setStatus("Menerapkan warna role...");
+
+  try {
+    const data = await apiRequest("/apply", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        mode: "solid",
+        color1: hex.value.toUpperCase()
+      })
+    });
+
+    setStatus(data.message || "Warna role berhasil diperbarui!");
+  } catch (error) {
+    setStatus(error.message);
+  } finally {
+    apply.disabled = false;
+  }
 });
 
-drawPicker();
-updateColor();
+async function initialize() {
+  drawPicker();
+  updateColor();
+
+  const hasTicket = await exchangeTicket();
+
+  if (!hasTicket && sessionToken) {
+    await loadAccount();
+  }
+}
+
+initialize();
 </script>
 </body>
 </html>
