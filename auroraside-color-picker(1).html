@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auroraside Color Picker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(ellipse at top,#123b55 0%,transparent 55%),#080e18;color:#eaf7ff;font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:center;padding:22px}
+.container{width:100%;max-width:470px;padding:23px;background:rgba(15,29,44,.96);border:1px solid rgba(83,190,255,.25);border-radius:20px;box-shadow:0 15px 50px #0008}
+.header{text-align:center;margin-bottom:22px}.symbol{color:#65d5ff;font-size:25px;margin-bottom:8px}h2{font-size:21px;letter-spacing:1px}.subtitle{color:#91aabd;font-size:12px;margin-top:7px}
+.panel{background:#091522;border:1px solid #29465d;border-radius:11px;padding:13px;margin-bottom:16px}
+.account{text-align:center}.account p{color:#91aabd;font-size:12px;margin-bottom:10px}.account strong{color:#65d5ff}
+button{font-family:inherit}.login,.secondary{width:100%;padding:12px;border:1px solid #45647c;border-radius:9px;background:#182c40;color:white;font-weight:bold;cursor:pointer}.login:disabled{opacity:.6;cursor:default}
+.hidden{display:none!important}
+.section-title{color:#91aabd;font-size:10px;letter-spacing:1px;margin-bottom:12px;font-weight:bold}
+.profile{display:flex;align-items:center;gap:11px}.avatar{width:43px;height:43px;border-radius:50%;object-fit:cover;background:#263b50;border:2px solid #45647c;flex-shrink:0}.profile-info{min-width:0;flex:1}.profile-name{font-size:14px;font-weight:bold;overflow-wrap:anywhere}.profile-server{color:#91aabd;font-size:11px;margin-top:4px}.role-line{display:flex;align-items:center;gap:8px;margin-top:13px}.role-icon{width:32px;height:32px;object-fit:contain;border-radius:7px;background:#15283a}.role-name-preview{font-size:12px;color:#d9efff;overflow-wrap:anywhere}.gradient-preview{height:9px;border-radius:20px;margin-top:13px;background:linear-gradient(90deg,#168BFF,#42D6E8)}
+#picker{width:100%;height:210px;border-radius:10px;cursor:crosshair;display:block;touch-action:none}.hue-wrap{margin-top:17px}.label{display:block;color:#9cb5c7;font-size:11px;margin-bottom:9px}
+input[type=range]{width:100%;height:13px;appearance:none;border-radius:20px;background:linear-gradient(to right,red,yellow,lime,cyan,blue,magenta,red);cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border-radius:50%;background:white;border:3px solid #172b3c}
+.color-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.color-option{background:#091522;border:1px solid #29465d;border-radius:10px;padding:11px;cursor:pointer;color:white;text-align:left}.color-option.active{border-color:#65d5ff;box-shadow:0 0 0 1px #65d5ff44}.option-title{display:block;color:#91aabd;font-size:10px;margin-bottom:9px}.option-bottom{display:flex;align-items:center;gap:8px}.color-dot{width:24px;height:24px;border-radius:7px;border:1px solid #ffffff44;flex-shrink:0}.color-code{font-size:11px;color:#eaf7ff}
+.hex-row{display:flex;gap:10px;margin-top:14px;align-items:center}.preview{width:43px;height:43px;border-radius:10px;border:1px solid #ffffff44;background:#168BFF;flex-shrink:0}input[type=text],input[type=file]{width:100%;min-width:0;background:#091522;color:white;border:1px solid #29465d;border-radius:9px;padding:12px;font-size:13px;outline:none}input:focus{border-color:#54caff}input[type=file]{font-size:11px}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1;min-width:0}
+.apply{width:100%;margin-top:17px;padding:14px;border:0;border-radius:10px;background:linear-gradient(110deg,#168bff,#42d6e8);color:#061522;font-weight:bold;font-size:14px;cursor:pointer}.apply:disabled{opacity:.45;cursor:not-allowed}
+.secondary{margin-top:9px;font-size:12px}.danger{border-color:#8b4550;background:#321d29;color:#ffdce2}
+.status{color:#91aabd;text-align:center;font-size:11px;margin-top:12px;min-height:15px;overflow-wrap:anywhere}.footer{text-align:center;margin-top:17px;color:#668399;font-size:10px}
+.history-list{display:grid;gap:9px}.history-item{display:flex;align-items:center;gap:9px;background:#101e2b;border:1px solid #29465d;border-radius:9px;padding:9px}.history-swatch{height:15px;flex:1;border-radius:20px;min-width:50px}.history-meta{font-size:10px;color:#b9d2e3;min-width:0;overflow-wrap:anywhere}.history-actions{display:flex;gap:5px}.mini{border:1px solid #45647c;background:#182c40;color:white;border-radius:7px;padding:7px 9px;font-size:10px;cursor:pointer}.empty{font-size:11px;color:#7894a8;text-align:center;padding:8px}
+.help{font-size:10px;color:#7894a8;line-height:1.5;margin-top:8px}
+.crop-stage{width:220px;height:220px;max-width:100%;margin:12px auto;background:repeating-conic-gradient(#15283a 0% 25%,#0d1c2b 0% 50%) 50%/18px 18px;border:1px solid #45647c;border-radius:14px;overflow:hidden;touch-action:none;position:relative;cursor:grab}.crop-stage:active{cursor:grabbing}.crop-stage canvas{width:100%;height:100%;display:block}.crop-controls{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:10px}.crop-controls label{font-size:11px;color:#9cb5c7}.crop-value{font-size:11px;color:#65d5ff;min-width:42px;text-align:right}.crop-buttons{display:flex;gap:8px;margin-top:10px}.crop-buttons button{flex:1}
+</style>
+</head>
+<body>
+<main class="container">
+  <header class="header"><div class="symbol">𖤐 AURORASIDE 𖤐</div><h2>COLOR PICKER</h2><p class="subtitle">Choose your own atmosphere.</p></header>
+
+  <section class="panel account">
+    <p id="accountText">Login Discord untuk menggunakan Color Picker.</p>
+    <button class="login" id="login">Login with Discord</button>
+  </section>
+
+  <section id="memberArea" class="hidden">
+    <section class="panel">
+      <div class="section-title">PROFILE PREVIEW</div>
+      <div class="profile">
+        <img class="avatar" id="avatar" alt="Discord Avatar" src="https://cdn.discordapp.com/embed/avatars/0.png">
+        <div class="profile-info"><div class="profile-name" id="profileName">Your Username</div><div class="profile-server">Auroraside</div></div>
+      </div>
+      <div class="role-line"><img id="roleIconPreview" class="role-icon hidden" alt="Role icon"><span class="role-name-preview" id="roleNamePreview">Custom Role</span></div>
+      <div class="gradient-preview" id="gradientPreview"></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">ROLE NAME & ICON</div>
+      <label class="label" for="roleName">Nama role</label>
+      <input id="roleName" type="text" maxlength="100" placeholder="Masukkan nama role">
+      <div style="height:12px"></div>
+      <label class="label" for="iconFile">Upload icon role (PNG/JPG/WebP, maks. 5 MB)</label>
+      <input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp">
+      <div class="row" style="margin-top:10px">
+        <button class="secondary" id="removeIcon" type="button">Hapus icon</button>
+        <button class="secondary" id="applyRole" type="button">Simpan nama & icon</button>
+      </div>
+      <div class="crop-stage" id="cropStage" aria-label="Area crop icon"><canvas id="cropCanvas" width="440" height="440"></canvas></div>
+      <div class="crop-controls"><label for="iconZoom">ZOOM GAMBAR</label><strong class="crop-value" id="zoomValue">1.0×</strong><input id="iconZoom" type="range" min="1" max="3" step="0.01" value="1" style="grid-column:1/3;background:linear-gradient(90deg,#29465d,#65d5ff)"></div>
+      <div class="crop-controls"><label for="iconRotate">ROTASI</label><strong class="crop-value" id="rotateValue">0°</strong><input id="iconRotate" type="range" min="-180" max="180" step="1" value="0" style="grid-column:1/3;background:linear-gradient(90deg,#29465d,#65d5ff)"></div>
+      <div class="crop-buttons"><button class="secondary" id="resetCrop" type="button">Reset posisi</button><button class="secondary" id="centerCrop" type="button">Tengah</button></div>
+      <p class="help">Geser gambar di area kotak, atur zoom dan putar sampai pas. Hasil crop inilah yang akan disimpan sebagai icon role.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">PICK YOUR COLORS</div>
+      <canvas id="picker" width="700" height="400"></canvas>
+      <div class="hue-wrap"><label class="label" for="hue">HUE</label><input type="range" id="hue" min="0" max="360" value="205"></div>
+      <div class="color-options">
+        <button class="color-option active" id="color1Button" type="button"><span class="option-title">COLOR 1 · UTAMA</span><span class="option-bottom"><span class="color-dot" id="dot1"></span><span class="color-code" id="code1">#168BFF</span></span></button>
+        <button class="color-option" id="color2Button" type="button"><span class="option-title">COLOR 2 · GRADASI</span><span class="option-bottom"><span class="color-dot" id="dot2"></span><span class="color-code" id="code2">#42D6E8</span></span></button>
+      </div>
+      <div class="hex-row"><div class="preview" id="preview"></div><input id="hex" type="text" value="#168BFF" maxlength="7" aria-label="Kode warna HEX"></div>
+      <button class="apply" id="applyColor" type="button">Apply Color</button>
+      <button class="secondary" id="resetColor" type="button">Reset ke warna sebelumnya</button>
+      <p class="help">Reset mengambil warna role saat halaman pertama kali dimuat. Tekan Apply Color untuk menerapkannya kembali.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">✦ COLOR HISTORY</div>
+      <div id="historyList" class="history-list"><div class="empty">Belum ada riwayat warna.</div></div>
+    </section>
+  </section>
+
+  <p class="status" id="status">Login Discord terlebih dahulu.</p>
+  <p class="footer">𖤐 Made for Auroraside 𖤐</p>
+</main>
+
+<script>
+const API='https://aurora-color-api.piropiansyah.workers.dev';
+const $=id=>document.getElementById(id);
+const canvas=$('picker'),ctx=canvas.getContext('2d');
+const hue=$('hue'),hex=$('hex'),preview=$('preview');
+const login=$('login'),statusText=$('status'),accountText=$('accountText');
+const avatar=$('avatar'),profileName=$('profileName'),gradientPreview=$('gradientPreview');
+const color1Button=$('color1Button'),color2Button=$('color2Button');
+const memberArea=$('memberArea'),roleNameInput=$('roleName');
+const roleNamePreview=$('roleNamePreview'),roleIconPreview=$('roleIconPreview');
+const iconFile=$('iconFile'),cropCanvas=$('cropCanvas'),cropCtx=cropCanvas.getContext('2d'),cropStage=$('cropStage'),iconZoom=$('iconZoom'),iconRotate=$('iconRotate');
+let colors={color1:'#168BFF',color2:'#42D6E8'};
+let originalColors={...colors},activeColor='color1';
+let saturation=.9,brightness=1,sessionToken=sessionStorage.getItem('aurora_session');
+let currentUserId=null,currentIconData=null,removeRoleIcon=false;
+let cropImage=null,cropOffset={x:0,y:0},cropDragging=false,cropLast={x:0,y:0};
+
+function setStatus(message){statusText.textContent=message}
+function validHex(value){return /^#[0-9A-Fa-f]{6}$/.test(value)}
+function toHex(number){return '#'+Number(number||0).toString(16).padStart(6,'0').slice(-6).toUpperCase()}
+function drawPicker(){
+ const w=canvas.width,h=canvas.height;
+ ctx.fillStyle=`hsl(${hue.value},100%,50%)`;ctx.fillRect(0,0,w,h);
+ const white=ctx.createLinearGradient(0,0,w,0);white.addColorStop(0,'#fff');white.addColorStop(1,'transparent');ctx.fillStyle=white;ctx.fillRect(0,0,w,h);
+ const black=ctx.createLinearGradient(0,0,0,h);black.addColorStop(0,'transparent');black.addColorStop(1,'#000');ctx.fillStyle=black;ctx.fillRect(0,0,w,h);
+ const x=Math.max(18,Math.min(w-18,saturation*w)),y=Math.max(18,Math.min(h-18,(1-brightness)*h));
+ ctx.font='bold 32px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='#102033';ctx.strokeText('𖤐',x,y);ctx.fillStyle='#fff';ctx.fillText('𖤐',x,y);
+}
+function hsvToHex(h,s,v){
+ s/=100;v/=100;const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let rgb;
+ if(h<60)rgb=[c,x,0];else if(h<120)rgb=[x,c,0];else if(h<180)rgb=[0,c,x];else if(h<240)rgb=[0,x,c];else if(h<300)rgb=[x,0,c];else rgb=[c,0,x];
+ return '#'+rgb.map(n=>Math.round((n+m)*255).toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+function hexToHsv(value){
+ const r=parseInt(value.slice(1,3),16)/255,g=parseInt(value.slice(3,5),16)/255,b=parseInt(value.slice(5,7),16)/255;
+ const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0;
+ if(d){if(max===r)h=60*(((g-b)/d)%6);else if(max===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4)}
+ if(h<0)h+=360;return{h:Math.round(h),s:max===0?0:d/max,v:max};
+}
+function updatePreview(){
+ const a=colors.color1,b=colors.color2,gradient=`linear-gradient(90deg,${a},${b})`;
+ $('dot1').style.background=a;$('dot2').style.background=b;$('code1').textContent=a;$('code2').textContent=b;
+ gradientPreview.style.background=gradient;profileName.style.backgroundImage=gradient;profileName.style.backgroundClip='text';profileName.style.webkitBackgroundClip='text';profileName.style.color='transparent';
+ preview.style.background=colors[activeColor];
+ color1Button.classList.toggle('active',activeColor==='color1');color2Button.classList.toggle('active',activeColor==='color2');
+}
+function updateColor(){
+ const selected=hsvToHex(Number(hue.value),Math.round(saturation*100),Math.round(brightness*100));
+ colors[activeColor]=selected;hex.value=selected;updatePreview();
+}
+function selectColor(which){
+ activeColor=which;hex.value=colors[which];const hsv=hexToHsv(colors[which]);
+ hue.value=hsv.h;saturation=hsv.s;brightness=hsv.v;drawPicker();updatePreview();
+}
+function pick(e){
+ const rect=canvas.getBoundingClientRect();
+ saturation=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
+ brightness=1-Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height));
+ drawPicker();updateColor();
+}
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pick(e)});
+canvas.addEventListener('pointermove',e=>{if(e.buttons||e.pressure>0)pick(e)});
+hue.addEventListener('input',()=>{drawPicker();updateColor()});
+color1Button.addEventListener('click',()=>selectColor('color1'));
+color2Button.addEventListener('click',()=>selectColor('color2'));
+hex.addEventListener('input',()=>{if(validHex(hex.value)){colors[activeColor]=hex.value.toUpperCase();updatePreview()}});
+
+roleNameInput.addEventListener('input',()=>{roleNamePreview.textContent=roleNameInput.value.trim()||'Custom Role'});
+
+login.addEventListener('click',()=>{window.location.href=API+'/login'});
+async function apiRequest(path,options={}){
+ const response=await fetch(API+path,{...options,headers:{...(options.headers||{}),...(sessionToken?{Authorization:`Bearer ${sessionToken}`}:{})}});
+ let data={};try{data=await response.json()}catch{}
+ if(!response.ok||data.success===false)throw new Error(data.error||'Permintaan gagal.');
+ return data;
+}
+function historyKey(){return `aurora_color_history_${currentUserId}`}
+function getHistory(){try{return JSON.parse(localStorage.getItem(historyKey())||'[]')}catch{return []}}
+function saveHistory(){
+ const list=$('historyList');list.replaceChildren();const items=getHistory();
+ if(!items.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Belum ada riwayat warna.';list.appendChild(empty);return}
+ items.forEach((item,index)=>{
+  const row=document.createElement('div');row.className='history-item';
+  const swatch=document.createElement('div');swatch.className='history-swatch';swatch.style.background=`linear-gradient(90deg,${item.color1},${item.color2})`;
+  const meta=document.createElement('div');meta.className='history-meta';meta.textContent=`${item.color1} · ${item.color2}`;
+  const actions=document.createElement('div');actions.className='history-actions';
+  const use=document.createElement('button');use.className='mini';use.textContent='Pilih';use.addEventListener('click',()=>{colors={color1:item.color1,color2:item.color2};selectColor('color1');setStatus('Warna dari riwayat dimuat. Tekan Apply Color untuk menerapkan.')});
+  const del=document.createElement('button');del.className='mini';del.textContent='×';del.title='Hapus riwayat';del.addEventListener('click',()=>{const next=getHistory();next.splice(index,1);localStorage.setItem(historyKey(),JSON.stringify(next));saveHistory()});
+  actions.append(use,del);row.append(swatch,meta,actions);list.appendChild(row);
+ });
+}
+function addHistory(){
+ const items=getHistory();const entry={color1:colors.color1,color2:colors.color2};
+ const filtered=items.filter(x=>x.color1!==entry.color1||x.color2!==entry.color2);
+ filtered.unshift(entry);localStorage.setItem(historyKey(),JSON.stringify(filtered.slice(0,10)));saveHistory();
+}
+async function loadAccount(){
+ try{
+  const data=await apiRequest('/me'),user=data.user||{},role=data.role||{};
+  currentUserId=user.id;memberArea.classList.remove('hidden');
+  accountText.textContent='Login sebagai ';const strong=document.createElement('strong');strong.textContent=user.username||'Discord User';accountText.appendChild(strong);
+  profileName.textContent=user.nickname||user.globalName||user.username||'Discord User';
+  if(user.avatarUrl)avatar.src=user.avatarUrl;
+  else if(user.id&&user.avatar){const ext=user.avatar.startsWith('a_')?'gif':'png';avatar.src=`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}`}
+  roleNameInput.value=role.name||'Custom Role';roleNamePreview.textContent=role.name||'Custom Role';
+  if(role.iconUrl){roleIconPreview.src=role.iconUrl;roleIconPreview.classList.remove('hidden');currentIconData=null}
+  else roleIconPreview.classList.add('hidden');
+  const roleColors=role.colors||{};
+  const primary=toHex(roleColors.primary_color);
+  const secondary=roleColors.secondary_color?toHex(roleColors.secondary_color):null;
+  colors={color1:primary,color2:secondary||'#42D6E8'};
+  originalColors={...colors};selectColor('color1');
+  login.textContent='Discord Connected';login.disabled=true;saveHistory();
+  setStatus('Booster aktif. Silakan atur role kamu.');
+ }catch(error){
+  sessionStorage.removeItem('aurora_session');sessionToken=null;currentUserId=null;memberArea.classList.add('hidden');
+  accountText.textContent='Login Discord untuk menggunakan Color Picker.';login.textContent='Login with Discord';login.disabled=false;setStatus(error.message);
+ }
+}
+async function exchangeTicket(){
+ const params=new URLSearchParams(location.hash.slice(1)),ticket=params.get('ticket');if(!ticket)return false;
+ history.replaceState(null,'',location.pathname+location.search);login.disabled=true;setStatus('Menghubungkan akun Discord...');
+ try{
+  const response=await fetch(API+'/session/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket})});
+  const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||'Login gagal.');
+  sessionStorage.setItem('aurora_session',data.token);sessionToken=data.token;await loadAccount();return true;
+ }catch(error){setStatus(error.message);login.disabled=false;return true}
+}
+async function applyColors(){
+ if(!validHex(colors.color1)||!validHex(colors.color2)){setStatus('Warna HEX tidak valid.');return}
+ $('applyColor').disabled=true;setStatus('Menerapkan warna role...');
+ try{
+  const data=await apiRequest('/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'gradient',color1:colors.color1,color2:colors.color2})});
+  addHistory();setStatus(data.message||'Warna role berhasil diperbarui!');
+ }catch(error){setStatus(error.message)}finally{$('applyColor').disabled=false}
+}
+$('applyColor').addEventListener('click',applyColors);
+$('resetColor').addEventListener('click',()=>{colors={...originalColors};selectColor('color1');setStatus('Warna awal role dimuat. Tekan Apply Color untuk mengembalikannya ke Discord.')});
+
+function drawCrop(){
+ const w=cropCanvas.width,h=cropCanvas.height;cropCtx.clearRect(0,0,w,h);
+ if(!cropImage){cropCtx.fillStyle='#0d1c2b';cropCtx.fillRect(0,0,w,h);cropCtx.fillStyle='#7894a8';cropCtx.font='22px Arial';cropCtx.textAlign='center';cropCtx.fillText('PREVIEW ICON',w/2,h/2);return}
+ const base=Math.max(w/cropImage.width,h/cropImage.height),scale=base*Number(iconZoom.value);
+ cropCtx.save();cropCtx.translate(w/2+cropOffset.x,h/2+cropOffset.y);cropCtx.rotate(Number(iconRotate.value)*Math.PI/180);cropCtx.scale(scale,scale);cropCtx.drawImage(cropImage,-cropImage.width/2,-cropImage.height/2);cropCtx.restore();
+}
+function resetCrop(){cropOffset={x:0,y:0};iconZoom.value='1';iconRotate.value='0';$('zoomValue').textContent='1.0×';$('rotateValue').textContent='0°';drawCrop()}
+function getCroppedIcon(){const c=document.createElement('canvas');c.width=64;c.height=64;c.getContext('2d').drawImage(cropCanvas,0,0,440,440,0,0,64,64);return c.toDataURL('image/png')}
+iconZoom.addEventListener('input',()=>{$('zoomValue').textContent=Number(iconZoom.value).toFixed(1)+'×';drawCrop()});
+iconRotate.addEventListener('input',()=>{$('rotateValue').textContent=iconRotate.value+'°';drawCrop()});
+$('resetCrop').addEventListener('click',resetCrop);$('centerCrop').addEventListener('click',()=>{cropOffset={x:0,y:0};drawCrop()});
+cropStage.addEventListener('pointerdown',e=>{if(!cropImage)return;cropDragging=true;cropLast={x:e.clientX,y:e.clientY};cropStage.setPointerCapture(e.pointerId)});
+cropStage.addEventListener('pointermove',e=>{if(!cropDragging)return;const rect=cropStage.getBoundingClientRect();cropOffset.x+=(e.clientX-cropLast.x)*440/rect.width;cropOffset.y+=(e.clientY-cropLast.y)*440/rect.height;cropLast={x:e.clientX,y:e.clientY};drawCrop()});
+for(const eventName of ['pointerup','pointercancel','lostpointercapture'])cropStage.addEventListener(eventName,()=>{cropDragging=false});
+iconFile.addEventListener('change',async()=>{
+ const file=iconFile.files[0];if(!file)return;
+ try{
+  if(file.size>5*1024*1024)throw new Error('Ukuran file maksimal 5 MB.');
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type))throw new Error('Format icon harus PNG, JPG, atau WebP.');
+  const objectUrl=URL.createObjectURL(file),img=new Image();
+  try{await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Gambar tidak bisa dibaca.'));img.src=objectUrl})}finally{URL.revokeObjectURL(objectUrl)}
+  cropImage=img;resetCrop();currentIconData=getCroppedIcon();removeRoleIcon=false;roleIconPreview.src=currentIconData;roleIconPreview.classList.remove('hidden');setStatus('Atur zoom, rotasi, dan posisi gambar. Hasil crop akan dipakai sebagai icon.');
+ }catch(error){iconFile.value='';setStatus(error.message)}
+});
+for(const control of [iconZoom,iconRotate])control.addEventListener('change',()=>{if(cropImage){currentIconData=getCroppedIcon();roleIconPreview.src=currentIconData}});
+cropStage.addEventListener('pointerup',()=>{if(cropImage){currentIconData=getCroppedIcon();roleIconPreview.src=currentIconData}});
+$('removeIcon').addEventListener('click',()=>{currentIconData=null;cropImage=null;resetCrop();removeRoleIcon=true;roleIconPreview.removeAttribute('src');roleIconPreview.classList.add('hidden');iconFile.value='';setStatus('Icon ditandai untuk dihapus. Tekan Simpan nama & icon untuk menerapkan.')});
+$('applyRole').addEventListener('click',async()=>{
+ const name=roleNameInput.value.trim();if(name.length<2||name.length>100){setStatus('Nama role harus terdiri dari 2–100 karakter.');return}
+ $('applyRole').disabled=true;setStatus('Menyimpan nama dan icon role...');
+ try{
+  if(cropImage)currentIconData=getCroppedIcon();
+  const body={name};if(currentIconData)body.icon=currentIconData;else if(removeRoleIcon)body.icon=null;
+  const data=await apiRequest('/role/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  roleNamePreview.textContent=data.role?.name||name;currentIconData=null;cropImage=null;resetCrop();removeRoleIcon=false;iconFile.value='';
+  if(data.role?.iconUrl){roleIconPreview.src=data.role.iconUrl;roleIconPreview.classList.remove('hidden')}
+  else if(body.icon===null){roleIconPreview.classList.add('hidden')}
+  setStatus(data.message||'Nama dan icon role berhasil diperbarui!');
+ }catch(error){setStatus(error.message)}finally{$('applyRole').disabled=false}
+});
+async function initialize(){
+ drawPicker();updatePreview();drawCrop();
+ const hasTicket=await exchangeTicket();if(!hasTicket&&sessionToken)await loadAccount();
+}
+initialize();
+</script>
+</body>
+</html>
