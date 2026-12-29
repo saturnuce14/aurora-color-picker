@@ -38,7 +38,7 @@ body {
 
 .header {
   text-align: center;
-  margin-bottom: 25px;
+  margin-bottom: 22px;
 }
 
 .symbol {
@@ -58,12 +58,14 @@ h2 {
   margin-top: 7px;
 }
 
+/* ACCOUNT */
+
 .account {
   background: #091522;
   border: 1px solid #29465d;
   border-radius: 10px;
   padding: 13px;
-  margin-bottom: 20px;
+  margin-bottom: 17px;
   text-align: center;
 }
 
@@ -88,6 +90,72 @@ h2 {
   cursor: pointer;
 }
 
+/* PROFILE PREVIEW */
+
+.profile-preview {
+  background: #101923;
+  border: 1px solid #29465d;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 20px;
+}
+
+.preview-label {
+  color: #91aabd;
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-bottom: 13px;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.avatar {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #263b50;
+  border: 2px solid #45647c;
+  flex-shrink: 0;
+}
+
+.profile-info {
+  min-width: 0;
+}
+
+.profile-name {
+  font-size: 14px;
+  font-weight: bold;
+  background: linear-gradient(
+    90deg,
+    #168BFF,
+    #42D6E8
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  overflow-wrap: anywhere;
+}
+
+.profile-server {
+  color: #91aabd;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.gradient-preview {
+  height: 9px;
+  border-radius: 20px;
+  margin-top: 15px;
+  background: linear-gradient(90deg, #168BFF, #42D6E8);
+}
+
+/* PICKER */
+
 #picker {
   width: 100%;
   height: 220px;
@@ -99,6 +167,13 @@ h2 {
 
 .hue-wrap {
   margin-top: 18px;
+}
+
+.label {
+  display: block;
+  color: #9cb5c7;
+  font-size: 11px;
+  margin-bottom: 9px;
 }
 
 input[type="range"] {
@@ -122,17 +197,62 @@ input[type="range"]::-webkit-slider-thumb {
   border: 3px solid #172b3c;
 }
 
-.label {
+/* TWO COLOR OPTIONS */
+
+.color-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.color-option {
+  background: #091522;
+  border: 1px solid #29465d;
+  border-radius: 10px;
+  padding: 11px;
+  cursor: pointer;
+  color: white;
+  text-align: left;
+}
+
+.color-option.active {
+  border-color: #65d5ff;
+  box-shadow: 0 0 0 1px #65d5ff44;
+}
+
+.option-title {
   display: block;
-  color: #9cb5c7;
-  font-size: 11px;
+  color: #91aabd;
+  font-size: 10px;
   margin-bottom: 9px;
 }
+
+.option-bottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.color-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1px solid #ffffff44;
+  flex-shrink: 0;
+}
+
+.color-code {
+  font-size: 11px;
+  color: #eaf7ff;
+}
+
+/* HEX */
 
 .hex-row {
   display: flex;
   gap: 10px;
-  margin-top: 22px;
+  margin-top: 15px;
   align-items: center;
 }
 
@@ -210,6 +330,24 @@ input[type="range"]::-webkit-slider-thumb {
     <button class="login" id="login">Login with Discord</button>
   </div>
 
+  <div class="profile-preview">
+    <div class="preview-label">PROFILE PREVIEW</div>
+
+    <div class="profile">
+      <img class="avatar" id="avatar" alt="Discord Avatar"
+        src="https://cdn.discordapp.com/embed/avatars/0.png">
+
+      <div class="profile-info">
+        <div class="profile-name" id="profileName">
+          Your Username
+        </div>
+        <div class="profile-server">Auroraside</div>
+      </div>
+    </div>
+
+    <div class="gradient-preview" id="gradientPreview"></div>
+  </div>
+
   <canvas id="picker" width="700" height="400"></canvas>
 
   <div class="hue-wrap">
@@ -217,14 +355,36 @@ input[type="range"]::-webkit-slider-thumb {
     <input type="range" id="hue" min="0" max="360" value="205">
   </div>
 
+  <div class="color-options">
+    <button class="color-option active" id="color1Button">
+      <span class="option-title">COLOR 1 · UTAMA</span>
+      <span class="option-bottom">
+        <span class="color-dot" id="dot1"></span>
+        <span class="color-code" id="code1">#168BFF</span>
+      </span>
+    </button>
+
+    <button class="color-option" id="color2Button">
+      <span class="option-title">COLOR 2 · GRADASI</span>
+      <span class="option-bottom">
+        <span class="color-dot" id="dot2"></span>
+        <span class="color-code" id="code2">#42D6E8</span>
+      </span>
+    </button>
+  </div>
+
   <div class="hex-row">
     <div class="preview" id="preview"></div>
     <input id="hex" type="text" value="#168BFF" maxlength="7">
   </div>
 
-  <button class="apply" id="apply" disabled>Apply Color</button>
+  <button class="apply" id="apply" disabled>
+    Apply Color
+  </button>
 
-  <p class="status" id="status">Login Discord terlebih dahulu.</p>
+  <p class="status" id="status">
+    Login Discord terlebih dahulu.
+  </p>
 
   <p class="footer">𖤐 Made for Auroraside 𖤐</p>
 </div>
@@ -242,7 +402,24 @@ const login = document.getElementById("login");
 const statusText = document.getElementById("status");
 const accountText = document.getElementById("accountText");
 
-let selected = "#168BFF";
+const avatar = document.getElementById("avatar");
+const profileName = document.getElementById("profileName");
+const gradientPreview = document.getElementById("gradientPreview");
+
+const color1Button = document.getElementById("color1Button");
+const color2Button = document.getElementById("color2Button");
+
+const dot1 = document.getElementById("dot1");
+const dot2 = document.getElementById("dot2");
+const code1 = document.getElementById("code1");
+const code2 = document.getElementById("code2");
+
+let colors = {
+  color1: "#168BFF",
+  color2: "#42D6E8"
+};
+
+let activeColor = "color1";
 let saturation = 0.9;
 let brightness = 1;
 let sessionToken = sessionStorage.getItem("aurora_session");
@@ -304,15 +481,49 @@ function hsvToHex(h, s, v) {
   ).join("").toUpperCase();
 }
 
+function updatePreview() {
+  const first = colors.color1;
+  const second = colors.color2;
+
+  dot1.style.background = first;
+  dot2.style.background = second;
+
+  code1.textContent = first;
+  code2.textContent = second;
+
+  const gradient = `linear-gradient(90deg, ${first}, ${second})`;
+
+  gradientPreview.style.background = gradient;
+
+  profileName.style.backgroundImage = gradient;
+  profileName.style.backgroundClip = "text";
+  profileName.style.webkitBackgroundClip = "text";
+  profileName.style.color = "transparent";
+
+  preview.style.background = colors[activeColor];
+
+  color1Button.classList.toggle(
+    "active",
+    activeColor === "color1"
+  );
+
+  color2Button.classList.toggle(
+    "active",
+    activeColor === "color2"
+  );
+}
+
 function updateColor() {
-  selected = hsvToHex(
+  const selected = hsvToHex(
     Number(hue.value),
     Math.round(saturation * 100),
     Math.round(brightness * 100)
   );
 
+  colors[activeColor] = selected;
   hex.value = selected;
-  preview.style.background = selected;
+
+  updatePreview();
 }
 
 function pick(e) {
@@ -330,6 +541,49 @@ function pick(e) {
   updateColor();
 }
 
+function selectColor(which) {
+  activeColor = which;
+
+  hex.value = colors[which];
+
+  const current = hexToHsv(colors[which]);
+
+  hue.value = current.h;
+  saturation = current.s;
+  brightness = current.v;
+
+  drawPicker();
+  updatePreview();
+
+  preview.style.background = colors[which];
+}
+
+function hexToHsv(hexValue) {
+  const r = parseInt(hexValue.slice(1, 3), 16) / 255;
+  const g = parseInt(hexValue.slice(3, 5), 16) / 255;
+  const b = parseInt(hexValue.slice(5, 7), 16) / 255;
+
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+
+  let h = 0;
+
+  if (delta !== 0) {
+    if (max === r) h = 60 * (((g - b) / delta) % 6);
+    else if (max === g) h = 60 * ((b - r) / delta + 2);
+    else h = 60 * ((r - g) / delta + 4);
+  }
+
+  if (h < 0) h += 360;
+
+  return {
+    h: Math.round(h),
+    s: max === 0 ? 0 : min === max ? 0 : delta / max,
+    v: max
+  };
+}
+
 canvas.addEventListener("pointerdown", e => {
   canvas.setPointerCapture(e.pointerId);
   pick(e);
@@ -344,10 +598,18 @@ hue.addEventListener("input", () => {
   updateColor();
 });
 
+color1Button.addEventListener("click", () => {
+  selectColor("color1");
+});
+
+color2Button.addEventListener("click", () => {
+  selectColor("color2");
+});
+
 hex.addEventListener("input", () => {
   if (/^#[0-9A-Fa-f]{6}$/.test(hex.value)) {
-    selected = hex.value.toUpperCase();
-    preview.style.background = selected;
+    colors[activeColor] = hex.value.toUpperCase();
+    updatePreview();
   }
 });
 
@@ -378,14 +640,25 @@ async function apiRequest(path, options = {}) {
 async function loadAccount() {
   try {
     const data = await apiRequest("/me");
+    const user = data.user || {};
 
-    accountText.innerHTML = "";
     accountText.textContent = "Login sebagai ";
 
     const username = document.createElement("strong");
-    username.textContent = data.user.username;
+    username.textContent = user.username || "Discord User";
 
     accountText.appendChild(username);
+
+    profileName.textContent = user.username || "Discord User";
+
+    if (user.avatarUrl) {
+      avatar.src = user.avatarUrl;
+    } else if (user.id && user.avatar) {
+      const format = user.avatar.startsWith("a_") ? "gif" : "png";
+      avatar.src =
+        `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${format}`;
+    }
+
     login.textContent = "Discord Connected";
     login.disabled = true;
     apply.disabled = false;
@@ -394,10 +667,14 @@ async function loadAccount() {
   } catch (error) {
     sessionStorage.removeItem("aurora_session");
     sessionToken = null;
-    accountText.textContent = "Login Discord untuk menggunakan Color Picker.";
+
+    accountText.textContent =
+      "Login Discord untuk menggunakan Color Picker.";
+
     login.textContent = "Login with Discord";
     login.disabled = false;
     apply.disabled = true;
+
     setStatus(error.message);
   }
 }
@@ -453,8 +730,11 @@ apply.addEventListener("click", async () => {
     return;
   }
 
-  if (!/^#[0-9A-Fa-f]{6}$/.test(hex.value)) {
-    setStatus("Masukkan HEX yang valid!");
+  if (
+    !/^#[0-9A-Fa-f]{6}$/.test(colors.color1) ||
+    !/^#[0-9A-Fa-f]{6}$/.test(colors.color2)
+  ) {
+    setStatus("Warna HEX tidak valid!");
     return;
   }
 
@@ -468,8 +748,9 @@ apply.addEventListener("click", async () => {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        mode: "solid",
-        color1: hex.value.toUpperCase()
+        mode: "gradient",
+        color1: colors.color1,
+        color2: colors.color2
       })
     });
 
@@ -483,7 +764,7 @@ apply.addEventListener("click", async () => {
 
 async function initialize() {
   drawPicker();
-  updateColor();
+  selectColor("color1");
 
   const hasTicket = await exchangeTicket();
 
