@@ -111,6 +111,7 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 10px;
   border: 1px solid #ffffff44;
   background: #168BFF;
+  flex-shrink: 0;
 }
 
 #hex {
@@ -178,7 +179,7 @@ input[type="range"]::-webkit-slider-thumb {
 
   <button class="apply" id="apply">Apply Color</button>
 
-  <p class="footer">✧ Made for Auroraside ✧</p>
+  <p class="footer">𖤐 Made for Auroraside 𖤐</p>
 </div>
 
 <script>
@@ -211,6 +212,21 @@ function drawPicker() {
   black.addColorStop(1, "#000");
   ctx.fillStyle = black;
   ctx.fillRect(0, 0, w, h);
+
+  // Penanda simbol 𖤐
+  const markerX = Math.max(18, Math.min(w - 18, saturation * w));
+  const markerY = Math.max(18, Math.min(h - 18, (1 - brightness) * h));
+
+  ctx.font = "bold 32px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#102033";
+  ctx.strokeText("𖤐", markerX, markerY);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText("𖤐", markerX, markerY);
 }
 
 function updateColor() {
@@ -246,12 +262,19 @@ function hsvToHex(h, s, v) {
 
 function pick(e) {
   const rect = canvas.getBoundingClientRect();
-  const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-  const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+
+  const x = Math.max(0, Math.min(1,
+    (e.clientX - rect.left) / rect.width
+  ));
+
+  const y = Math.max(0, Math.min(1,
+    (e.clientY - rect.top) / rect.height
+  ));
 
   saturation = x;
   brightness = 1 - y;
 
+  drawPicker();
   updateColor();
 }
 
@@ -261,7 +284,7 @@ canvas.addEventListener("pointerdown", e => {
 });
 
 canvas.addEventListener("pointermove", e => {
-  if (e.buttons) pick(e);
+  if (e.buttons || e.pressure > 0) pick(e);
 });
 
 hue.addEventListener("input", () => {
